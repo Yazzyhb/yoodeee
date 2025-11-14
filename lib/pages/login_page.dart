@@ -1,24 +1,25 @@
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
+import 'package:image_picker/image_picker.dart';//package to access camera & gallery 
 import '../utils/constants.dart';
+import 'home_page.dart';
 
-class LoginPage extends StatefulWidget {
+class LoginPage extends StatefulWidget {//to swtitch between login modes and add text and verif status
   const LoginPage({super.key});
 
   @override
-  State<LoginPage> createState() => _LoginPageState();
+  State<LoginPage> createState() => _LoginPageState();//state object that will be responsible for the data change
 }
 
 class _LoginPageState extends State<LoginPage> {
-  bool isLoginMode = true;
+  bool isLoginMode = true;//tracks which tab is open 
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
   final TextEditingController fullNameController = TextEditingController();
   String errorMessage = '';
-  String? selectedUniversity;
-  XFile? studentCardImage;
-  String verificationStatus = 'none';
-  final ImagePicker _picker = ImagePicker();
+  String? selectedUniversity;//stores the chosen uni
+  XFile? studentCardImage;//stores the selected img
+  String verificationStatus = 'none';//tracks validation status
+  final ImagePicker _picker = ImagePicker();//instance of the img picker
 
   final List<String> universities = [
     'Université d\'Alger 1',
@@ -29,22 +30,24 @@ class _LoginPageState extends State<LoginPage> {
   ];
 
   @override
+
   void dispose() {
-    emailController.dispose();
+    emailController.dispose();//dispose is Called when widget is removed from the widget tree
     passwordController.dispose();
     fullNameController.dispose();
     super.dispose();
   }
 
-  Future<void> verifyStudentCard() async {
-    setState(() {
+//student Card Verification
+  Future<void> verifyStudentCard() async {//future class is low-level functionality that makes it easy to access result
+    setState(() { //updates the ui 
       verificationStatus = 'verifying';
     });
 
-    await Future.delayed(const Duration(seconds: 3));
+    await Future.delayed(const Duration(seconds: 3));//waits 3s 
 
     setState(() {
-      verificationStatus = 'verified';
+      verificationStatus = 'verified';//updates
     });
   }
 
@@ -96,6 +99,12 @@ class _LoginPageState extends State<LoginPage> {
     }
 
     print('Login with: ${emailController.text}');
+    
+    // Navigate to home page after successful login
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (context) => const HomePage()),
+    );
   }
 
   void handleSignup() {
@@ -115,31 +124,41 @@ class _LoginPageState extends State<LoginPage> {
     }
 
     print('Signup with: ${emailController.text}, University: $selectedUniversity');
+    
+    // Navigate to home page after successful signup
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (context) => const HomePage()),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+
       backgroundColor: AppColors.white,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
-        elevation: 0,
+        elevation: 0,//no shoadow
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: AppColors.black),
           onPressed: () {
-            Navigator.pop(context);
+            Navigator.pop(context);// to return to welcome page
           },
         ),
       ),
-      body: SingleChildScrollView(
+
+
+
+      body: SingleChildScrollView(//makes the entire page scroll
         child: Padding(
-          padding: const EdgeInsets.all(24.0),
+          padding: const EdgeInsets.all(24.0),//24px padding in the whole page
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,//centers everything horizontally
             children: [
               const SizedBox(height: 20),
               Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,//centers vertically
                 children: [
                   Icon(
                     Icons.restaurant_menu,
@@ -157,6 +176,8 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                 ],
               ),
+
+              
               const SizedBox(height: 8),
               const Text(
                 'Ton repas, ton mood, ta vie d\'étudiant.',
@@ -166,16 +187,23 @@ class _LoginPageState extends State<LoginPage> {
                 ),
                 textAlign: TextAlign.center,
               ),
+
+
+
+
+
+
+              //connexion/inscription switch
               const SizedBox(height: 40),
               Container(
                 decoration: BoxDecoration(
-                  color: Colors.grey[200],
+                  color: Colors.grey[200],//grey container
                   borderRadius: BorderRadius.circular(30),
                 ),
                 child: Row(
                   children: [
                     Expanded(
-                      child: GestureDetector(
+                      child: GestureDetector(//each one takes 50%
                         onTap: () {
                           setState(() {
                             isLoginMode = true;
@@ -199,6 +227,8 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                       ),
                     ),
+
+
                     Expanded(
                       child: GestureDetector(
                         onTap: () {
@@ -227,6 +257,8 @@ class _LoginPageState extends State<LoginPage> {
                   ],
                 ),
               ),
+
+
               const SizedBox(height: 40),
               if (!isLoginMode) ...[
                 TextField(
@@ -273,7 +305,7 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                   prefixIcon: const Icon(Icons.email_outlined),
                 ),
-                keyboardType: TextInputType.emailAddress,
+                keyboardType: TextInputType.emailAddress,//email opt keyboard
               ),
               const SizedBox(height: 16),
               TextField(

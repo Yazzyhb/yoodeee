@@ -2,27 +2,42 @@ import 'package:flutter/material.dart';
 import '../utils/constants.dart';
 import 'login_page.dart';
 
-class WelcomePage extends StatelessWidget {
+class WelcomePage extends StatelessWidget {//no changing data(doesnt need to be updated)
   const WelcomePage({super.key});
 
   @override
+  
+
   Widget build(BuildContext context) {
-    return Scaffold(
+      
+    return Scaffold( // Orange background
+    //Provides basic app structure (background, appBar, body, etc.)
       backgroundColor: AppColors.primary,
-      body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24.0),
+      body: SafeArea(//Adds padding //prevents content from going under
+        child: Center(//Centers everything
+          child: Padding(//24px all sides
+            padding: const EdgeInsets.all(24.0),//Adds 24 pixels of space on all 4 sides.
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+   
+   
+              mainAxisAlignment: MainAxisAlignment.center,//elements alignments
               children: [
-                const Spacer(),
+                const Text(
+                  'Bienvenue',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.white,
+                  ),
+                ),
+                const Spacer(),//Flexible space
                 const Icon(
                   Icons.restaurant_menu,
                   size: 100,
                   color: AppColors.white,
                 ),
-                const SizedBox(height: 40),
+                const SizedBox(height: 40),//creates 40 pixels of vertical space instead of Padding for just spacing.
                 const Text(
                   'Découvre les meilleurs plats autour de toi.',
                   textAlign: TextAlign.center,
@@ -35,10 +50,10 @@ class WelcomePage extends StatelessWidget {
                 const Spacer(),
                 ElevatedButton(
                   onPressed: () {
-                    Navigator.push(
+                    Navigator.push(//Adds new screen on top of current screen
                       context,
-                      MaterialPageRoute(
-                        builder: (context) => const LoginPage(),
+                      MaterialPageRoute(//animation od the transition
+                        builder: (context) => const LoginPage(),//creates a new screen
                       ),
                     );
                   },
