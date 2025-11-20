@@ -233,11 +233,11 @@ class _HomePageState extends State<HomePage> {
         children: [
           // Each category button
           // Icons.soup_kitchen = soup bowl icon for traditional restaurant
-          _buildCategoryButton(Icons.soup_kitchen, 'Restaurant\nTraditionnel'),
-          _buildCategoryButton(Icons.dinner_dining, 'Restaurant'),
-          _buildCategoryButton(Icons.fastfood, 'Fast food'),
+          _buildCategoryButton(Icons.soup_kitchen, 'Restaurant\nTraditionnel','traditionnel'),
+          _buildCategoryButton(Icons.dinner_dining, 'Restaurant ','restau'),
+          _buildCategoryButton(Icons.fastfood, 'Fast food','fastfood'),
           // Icons.coffee = coffee cup icon (nicer than local_cafe)
-          _buildCategoryButton(Icons.coffee, 'Coffee\nshops'),
+          _buildCategoryButton(Icons.coffee, 'Coffee\nshops' ,'coffeeshops'),
         ],
       ),
     );
@@ -246,14 +246,14 @@ class _HomePageState extends State<HomePage> {
   // ==================== SINGLE CATEGORY BUTTON ====================
   // This builds one category button (reusable)
   // Parameters: icon (the icon to show), label (the text below)
-    Widget _buildCategoryButton(IconData icon, String label) {
+    Widget _buildCategoryButton(IconData icon, String label, String category) {
   return GestureDetector(
     onTap: () {
       // NAVIGATION VERS VOS PAGES - CHANGEZ SEULEMENT LE TEXTE 'traditionnel' SI BESOIN
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => RestaurantListPage(category: 'traditionnel'),
+          builder: (context) => RestaurantListPage(category: category),
         ),
       );
     },
