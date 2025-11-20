@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
 import '../utils/constants.dart';
-
+import 'restaurant_list.dart';
 // HomePage is a StatelessWidget because it doesn't need to change after being built
 // All the data is static (hardcoded) for now
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
@@ -240,19 +246,28 @@ class HomePage extends StatelessWidget {
   // ==================== SINGLE CATEGORY BUTTON ====================
   // This builds one category button (reusable)
   // Parameters: icon (the icon to show), label (the text below)
-  Widget _buildCategoryButton(IconData icon, String label) {
-    return Container(
-      width: 80,  // Fixed width for all buttons
+    Widget _buildCategoryButton(IconData icon, String label) {
+  return GestureDetector(
+    onTap: () {
+      // NAVIGATION VERS VOS PAGES - CHANGEZ SEULEMENT LE TEXTE 'traditionnel' SI BESOIN
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => RestaurantListPage(category: 'traditionnel'),
+        ),
+      );
+    },
+    child: Container(
+      width: 80,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        // boxShadow: Adds shadow for depth
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05), // Very light shadow
-            blurRadius: 10,   // How blurred the shadow is
-            offset: Offset(0, 4), // Shadow position (x, y)
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: Offset(0, 4),
           ),
         ],
       ),
@@ -274,8 +289,9 @@ class HomePage extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
+    ),
+  );
+}
 
   // ==================== DEALS SECTION ====================
   // This builds the grid of food cards
