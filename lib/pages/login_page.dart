@@ -99,12 +99,6 @@ class _LoginPageState extends State<LoginPage> {
     }
 
     print('Login with: ${emailController.text}');
-    
-    // Navigate to home page after successful login
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (context) => const HomePage()),
-    );
   }
 
   void handleSignup() {
@@ -130,6 +124,7 @@ class _LoginPageState extends State<LoginPage> {
       context,
       MaterialPageRoute(builder: (context) => const HomePage()),
     );
+    
   }
 
   @override

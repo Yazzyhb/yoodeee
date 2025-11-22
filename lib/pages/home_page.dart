@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../utils/constants.dart';
+import 'quiz_page.dart';
 
 // HomePage is a StatelessWidget because it doesn't need to change after being built
 // All the data is static (hardcoded) for now
@@ -50,7 +51,7 @@ class HomePage extends StatelessWidget {
       
       // ==================== BOTTOM NAVIGATION ====================
       // The navigation bar at the bottom with 5 icons
-      bottomNavigationBar: _buildBottomNav(),
+      bottomNavigationBar: _buildBottomNav(context),
     );
   }
 
@@ -457,7 +458,7 @@ class HomePage extends StatelessWidget {
 
   // ==================== BOTTOM NAVIGATION ====================
   // This builds the bottom navigation bar with 5 icons
-  Widget _buildBottomNav() {
+  Widget _buildBottomNav(BuildContext context) {
     return Container(
       // decoration: Adds top border
       decoration: BoxDecoration(
@@ -479,7 +480,15 @@ class HomePage extends StatelessWidget {
           // Explore icon (compass/map)
           Icon(Icons.explore_outlined, color: Colors.grey, size: 28),
           // Quiz icon (question mark)
-          Icon(Icons.quiz_outlined, color: Colors.grey, size: 28),
+          GestureDetector(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const QuizPage()),
+              );
+            },
+            child: Icon(Icons.quiz_outlined, color: Colors.grey, size: 28),
+          ),
           // Badge/Points icon (star/award)
           Icon(Icons.stars_outlined, color: Colors.grey, size: 28),
           // Profile icon (person)
