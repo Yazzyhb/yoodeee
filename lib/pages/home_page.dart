@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../utils/constants.dart';
+import 'quiz_page.dart';
 import 'restaurant_list.dart';
 
 class HomePage extends StatefulWidget {
@@ -32,7 +33,10 @@ class _HomePageState extends State<HomePage> {
           ),
         ],
       ),
-      bottomNavigationBar: _buildBottomNav(),
+      
+      // ==================== BOTTOM NAVIGATION ====================
+      // The navigation bar at the bottom with 5 icons
+      bottomNavigationBar: _buildBottomNav(context),
     );
   }
 
@@ -383,8 +387,9 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  // ==================== BOTTOM NAV ====================
-  Widget _buildBottomNav() {
+  // ==================== BOTTOM NAVIGATION ====================
+  // This builds the bottom navigation bar with 5 icons
+  Widget _buildBottomNav(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
@@ -402,7 +407,17 @@ class _HomePageState extends State<HomePage> {
         children: const [
           Icon(Icons.home, color: AppColors.primary, size: 28),
           Icon(Icons.explore_outlined, color: Colors.grey, size: 28),
-          Icon(Icons.quiz_outlined, color: Colors.grey, size: 28),
+          // Quiz icon (question mark)
+          GestureDetector(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const QuizPage()),
+              );
+            },
+            child: Icon(Icons.quiz_outlined, color: Colors.grey, size: 28),
+          ),
+          // Badge/Points icon (star/award)
           Icon(Icons.stars_outlined, color: Colors.grey, size: 28),
           Icon(Icons.person_outline, color: Colors.grey, size: 28),
         ],
