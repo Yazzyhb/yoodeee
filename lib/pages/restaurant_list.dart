@@ -1,331 +1,364 @@
 import 'package:flutter/material.dart';
 import '../services/restaurant_service.dart';
 import '../models/restaurants.dart';
-// ignore: unused_import
 import 'restaurant_detail_page.dart';
 
-class RestaurantListPage extends StatefulWidget {
+class CategoryRestaurantsPage extends StatefulWidget {
   final String category;
 
-  const RestaurantListPage({Key? key, required this.category}) : super(key: key);
+  const CategoryRestaurantsPage({super.key, required this.category});
 
   @override
-  _RestaurantListPageState createState() => _RestaurantListPageState();
+  _CategoryRestaurantsPageState createState() =>
+      _CategoryRestaurantsPageState();
 }
 
-class _RestaurantListPageState extends State<RestaurantListPage> {
-  final RestaurantService _restaurantService = RestaurantService();
-  List<Restaurant> restaurants = [];
-  List<Restaurant> filteredRestaurants = [];
-  bool isLoading = true;
-  Map<String, bool> favorites = {};
+class _CategoryRestaurantsPageState extends State<CategoryRestaurantsPage> {
   final TextEditingController _searchController = TextEditingController();
+  List<Restaurant> restaurants = [];
+  Map<String, bool> favorites = {}; // <-- Utiliser String (restaurant.id)
+
+  bool isLoading = true;
 
   @override
   void initState() {
     super.initState();
-    _loadRestaurants();
-    _searchController.addListener(_filterRestaurants);
+    _searchController.addListener(_onSearchChanged);
+    loadRestaurants();
   }
 
   @override
   void dispose() {
+    _searchController.removeListener(_onSearchChanged);
     _searchController.dispose();
     super.dispose();
   }
 
-  Future<void> _loadRestaurants() async {
-    final results = await _restaurantService.getRestaurantsByCategory(widget.category);
-    setState(() {
-      restaurants = results;
-      filteredRestaurants = results;
-      for (var restaurant in results) {
-        favorites[restaurant.id] = false;
-      }
-      isLoading = false;
-    });
+  void _onSearchChanged() {
+    // setState pour mettre à jour le résultat quand l'utilisateur tape
+    setState(() {});
   }
 
-  void _filterRestaurants() {
-    final query = _searchController.text.toLowerCase();
-    setState(() {
-      if (query.isEmpty) {
-        filteredRestaurants = restaurants;
-      } else {
-        filteredRestaurants = restaurants.where((restaurant) {
-          return restaurant.name.toLowerCase().contains(query) ||
-                 restaurant.address.toLowerCase().contains(query);
-        }).toList();
-      }
-    });
-  }
-
-  void _toggleFavorite(String restaurantId) {
-    setState(() {
-      favorites[restaurantId] = !(favorites[restaurantId] ?? false);
-    });
+  Future<void> loadRestaurants() async {
+    setState(() => isLoading = true);
+    restaurants = await RestaurantService().getRestaurantsByCategory(
+      widget.category,
+    );
+    // Initialiser les favoris (false par défaut) pour chaque restaurant
+    for (var r in restaurants) {
+      favorites[r.id] = favorites[r.id] ?? false;
+    }
+    setState(() => isLoading = false);
   }
 
   @override
   Widget build(BuildContext context) {
+    final query = _searchController.text.toLowerCase();
+    List<Restaurant> filteredRestaurants = restaurants.where((r) {
+      if (query.isEmpty) return true;
+      return r.name.toLowerCase().contains(query) ||
+          r.address.toLowerCase().contains(query);
+    }).toList();
+
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Restaurants ${_getCategoryTitle(widget.category)}'),
-        backgroundColor: Colors.orange,
-      ),
-      body: _buildBody(),
-    );
-  }
-
-  Widget _buildBody() {
-    if (isLoading) {
-      return Center(child: CircularProgressIndicator());
-    }
-
-    return Column(
-      children: [
-        // Bannière d'en-tête avec image de la catégorie
-        _buildCategoryHeader(),
-        
-        // Barre de recherche
-        _buildSearchBar(),
-        
-        // Liste des restaurants
-        Expanded(
-          child: _buildRestaurantList(),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildCategoryHeader() {
-  final imagePath = _getCategoryImage(widget.category);
-  
-  // DEBUG - Affiche le chemin dans la console
-  print("🔄 DEBUG: Chemin de l'image = $imagePath");
-  print("🔄 DEBUG: Catégorie = ${widget.category}");
-  
-  return Container(
-    height: 150,
-    width: double.infinity,
-    child: Stack(
-      children: [
-        // Image avec gestion d'erreur
-        Image.asset(
-          imagePath,
-          fit: BoxFit.cover,
-          width: double.infinity,
-          height: double.infinity,
-          errorBuilder: (context, error, stackTrace) {
-            // Ce code s'exécute SI l'image ne peut pas être chargée
-            print("❌ ERREUR: Impossible de charger l'image");
-            print("❌ Chemin: $imagePath");
-            print("❌ Erreur: $error");
-            
-            return Container(
-              color: Colors.red, // Rouge vif pour voir l'erreur
-              child: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.error, color: Colors.white, size: 50),
-                    SizedBox(height: 10),
-                    Text(
-                      'IMAGE NON TROUVÉE',
-                      style: TextStyle(
-                        color: Colors.white, 
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                      ),
-                    ),
-                    SizedBox(height: 8),
-                    Text(
-                      imagePath,
-                      style: TextStyle(color: Colors.white, fontSize: 12),
-                      textAlign: TextAlign.center,
-                    ),
-                    SizedBox(height: 5),
-                    Text(
-                      'Vérifiez le nom du fichier',
-                      style: TextStyle(color: Colors.white, fontSize: 10),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        ),
-        // Gradient par-dessus l'image
-        Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.bottomCenter,
-              end: Alignment.topCenter,
-              colors: [
-                Colors.black.withOpacity(0.7),
-                Colors.transparent,
-              ],
-            ),
-          ),
-          child: Center(
-            child: Text(
-              _getCategoryTitle(widget.category),
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-  Widget _buildSearchBar() {
-    return Padding(
-      padding: EdgeInsets.all(16),
-      child: TextField(
-        controller: _searchController,
-        decoration: InputDecoration(
-          hintText: 'Rechercher un menu...',
-          prefixIcon: Icon(Icons.search, color: Colors.orange),
-          filled: true,
-          fillColor: Colors.grey[100],
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide.none,
-          ),
-          contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildRestaurantList() {
-    if (filteredRestaurants.isEmpty) {
-      return Center(
+      backgroundColor: const Color(0xFFFFF7F0),
+      body: SafeArea(
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.search_off, size: 64, color: Colors.grey),
-            SizedBox(height: 16),
-            Text('Aucun restaurant trouvé'),
-            SizedBox(height: 8),
-            Text(
-              'Essayez avec d\'autres termes',
-              style: TextStyle(color: Colors.grey),
+            _buildCategoryHeader(),
+            _buildSearchBar(),
+            Expanded(
+              child: isLoading
+                  ? const Center(child: CircularProgressIndicator())
+                  : filteredRestaurants.isEmpty
+                  ? Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: const [
+                          Icon(Icons.search_off, size: 64, color: Colors.grey),
+                          SizedBox(height: 16),
+                          Text('Aucun restaurant trouvé'),
+                          SizedBox(height: 8),
+                          Text(
+                            'Essayez avec d\'autres termes',
+                            style: TextStyle(color: Colors.grey),
+                          ),
+                        ],
+                      ),
+                    )
+                  : ListView.builder(
+                      physics: const BouncingScrollPhysics(),
+                      itemCount: filteredRestaurants.length,
+                      itemBuilder: (context, index) {
+                        return _buildRestaurantCard(filteredRestaurants[index]);
+                      },
+                    ),
             ),
           ],
         ),
-      );
-    }
-
-    return ListView.builder(
-      itemCount: filteredRestaurants.length,
-      itemBuilder: (context, index) {
-        final restaurant = filteredRestaurants[index];
-        return _buildRestaurantCard(restaurant);
-      },
+      ),
     );
   }
 
- Widget _buildRestaurantCard(Restaurant restaurant) {
-  return GestureDetector(
-    onTap: () {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => RestaurantDetailPage(restaurant: restaurant),
+  // -----------------------------
+  // HEADER
+  // -----------------------------
+  Widget _buildCategoryHeader() {
+    final imagePath = _getCategoryImage(widget.category);
+
+    return ClipRRect(
+      borderRadius: const BorderRadius.only(
+        bottomLeft: Radius.circular(30),
+        bottomRight: Radius.circular(30),
+      ),
+      child: Stack(
+        children: [
+          // Gestion d'erreur si l'image n'existe pas
+          Image.asset(
+            imagePath,
+            width: double.infinity,
+            height: 210,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) {
+              return Container(
+                width: double.infinity,
+                height: 210,
+                color: Colors.grey[300],
+                child: const Center(
+                  child: Icon(Icons.broken_image, size: 48, color: Colors.grey),
+                ),
+              );
+            },
+          ),
+
+          // Gradient sombre
+          Container(
+            height: 210,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.bottomCenter,
+                end: Alignment.topCenter,
+                colors: [Colors.black.withOpacity(0.7), Colors.transparent],
+              ),
+            ),
+          ),
+
+          // Bouton retour
+          Positioned(
+            top: 25,
+            left: 16,
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.85),
+                shape: BoxShape.circle,
+              ),
+              child: IconButton(
+                icon: const Icon(Icons.arrow_back, color: Colors.orange),
+                onPressed: () => Navigator.pop(context),
+              ),
+            ),
+          ),
+
+          // Titre catégorie
+          Positioned(
+            bottom: 20,
+            left: 16,
+            child: Text(
+              _getCategoryTitle(widget.category),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 28,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // -----------------------------
+  // SEARCH BAR
+  // -----------------------------
+  Widget _buildSearchBar() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(30),
+          boxShadow: const [
+            BoxShadow(
+              color: Colors.black12,
+              blurRadius: 6,
+              offset: Offset(0, 2),
+            ),
+          ],
         ),
-      );
-    },
-    child: Card(
-      margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      elevation: 2,
-      child: Padding(
-        padding: EdgeInsets.all(16),
+        child: TextField(
+          controller: _searchController,
+          decoration: const InputDecoration(
+            hintText: "Rechercher un menu...",
+            prefixIcon: Icon(Icons.search, color: Colors.orange),
+            border: InputBorder.none,
+            contentPadding: EdgeInsets.symmetric(vertical: 16),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // -----------------------------
+  // RESTAURANT CARD
+  // -----------------------------
+  Widget _buildRestaurantCard(Restaurant restaurant) {
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => RestaurantDetailPage(restaurant: restaurant),
+          ),
+        );
+      },
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [Color(0xFFFFE5D0), Color(0xFFFFF3E6)],
+          ),
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: const [
+            BoxShadow(
+              color: Colors.black12,
+              blurRadius: 6,
+              offset: Offset(0, 3),
+            ),
+          ],
+        ),
         child: Row(
           children: [
-            // Avatar/Logo du restaurant
-            CircleAvatar(
-              backgroundColor: Colors.grey[300],
-              radius: 24,
-              child: Icon(Icons.restaurant, color: Colors.orange),
+            // Image
+            ClipRRect(
+              borderRadius: BorderRadius.circular(40),
+              child: Image.asset(
+                restaurant.imageUrl,
+                width: 55,
+                height: 55,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    width: 55,
+                    height: 55,
+                    color: Colors.grey[300],
+                    child: const Icon(Icons.restaurant, color: Colors.grey),
+                  );
+                },
+              ),
             ),
-            
-            SizedBox(width: 12),
-            
-            // Informations du restaurant
+
+            const SizedBox(width: 12),
+
+            // Infos resto
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     restaurant.name,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontWeight: FontWeight.bold,
-                      fontSize: 16,
+                      fontSize: 17,
                     ),
                   ),
-                  SizedBox(height: 4),
+                  const SizedBox(height: 4),
                   Text(
                     restaurant.address,
-                    style: TextStyle(color: Colors.grey[600], fontSize: 14),
+                    style: TextStyle(color: Colors.grey[700], fontSize: 14),
                   ),
-                  SizedBox(height: 2),
+                  const SizedBox(height: 3),
                   Text(
                     restaurant.phone,
-                    style: TextStyle(color: Colors.grey[600], fontSize: 14),
+                    style: TextStyle(color: Colors.grey[600], fontSize: 13),
                   ),
                 ],
               ),
             ),
-            
-            // Cœur favori
-            IconButton(
-              icon: Icon(
-                favorites[restaurant.id] ?? false 
-                    ? Icons.favorite 
-                    : Icons.favorite_border,
-                color: Colors.red,
-                size: 28,
+
+            // Cœur favoris
+            Container(
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
               ),
-              onPressed: () => _toggleFavorite(restaurant.id),
+              child: IconButton(
+                icon: Icon(
+                  favorites[restaurant.id] == true
+                      ? Icons.favorite
+                      : Icons.favorite_border,
+                  color: Colors.red,
+                ),
+                onPressed: () {
+                  setState(() {
+                    favorites[restaurant.id] =
+                        !(favorites[restaurant.id] ?? false);
+                  });
+                },
+              ),
             ),
-            
-            // Flèche de navigation
-            Icon(Icons.arrow_forward_ios, color: Colors.grey, size: 16),
+
+            const SizedBox(width: 6),
+
+            // Flèche
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.arrow_forward_ios,
+                size: 16,
+                color: Colors.orange,
+              ),
+            ),
           ],
         ),
       ),
-    ),
-  );
-}
-  String _getCategoryTitle(String category) {
+    );
+  }
+
+  // -----------------------------
+  // UTILITAIRES
+  // -----------------------------
+  String _getCategoryImage(String category) {
     switch (category) {
-      case 'traditionnel': return 'Traditionnels';
-      case 'fastfood': return 'Fast Food';
-      case 'coffeeshops': return 'Coffeeshops';
-      case 'restau': return 'Restaurants';
-      default: return category;
+      case "traditionnel":
+        return "assets/categories/couscous-Par-M.studio-min (1).jpg";
+      case "fastfood":
+        return "assets/categories/fastfood.jpg";
+      case "coffeeshops":
+        return "assets/categories/coffeshops.jpg";
+      case "restau":
+        return "assets/categories/riiisto.jpeg";
+      default:
+        return "assets/categories/default.jpg";
     }
   }
 
-  String _getCategoryImage(String category) {
+  String _getCategoryTitle(String category) {
     switch (category) {
-      case 'traditionnel': 
-        return 'assets/categories/couscous-Par-M.studio-min (1).jpg'; // Couscous
-      case 'fastfood': 
-        return 'assets/categories/fastfood.jpg'; // Burger
-      case 'coffeeshops': 
-        return 'assets/categories/coffeshops.jpg'; // Café
-      case 'restau': 
-        return 'assets/categories/riiisto.jpeg'; // Restaurant
-      default: 
-        return 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80';
+      case "traditionnel":
+        return "Traditionnels";
+      case "fastfood":
+        return "Fast Food";
+      case "coffeeshops":
+        return "Coffeeshops";
+      case "restau":
+        return "Restaurants";
+      default:
+        return "Catégorie";
     }
   }
 }

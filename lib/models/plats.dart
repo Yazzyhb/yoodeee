@@ -17,7 +17,6 @@ class Plat {
     required this.imageUrl,
   });
 
-  // Méthode pour créer un Plat à partir de Map
   factory Plat.fromMap(Map<String, dynamic> data) {
     return Plat(
       id: data['id'] ?? '',
@@ -30,7 +29,6 @@ class Plat {
     );
   }
 
-  // Méthode pour convertir en Map
   Map<String, dynamic> toMap() {
     return {
       'id': id,

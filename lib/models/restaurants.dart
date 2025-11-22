@@ -1,12 +1,15 @@
-import 'package:yoodee1/models/plats.dart';
+import 'plats.dart';
+
 class Restaurant {
   final String id;
   final String name;
   final String address;
   final String phone;
   final String imageUrl;
-  final String category; // 'traditionnel', 'fastfood', 'coffeeshops'
+  final String category;
   final List<Plat> plats;
+  final double rating;
+  final String description;
 
   Restaurant({
     required this.id,
@@ -16,9 +19,10 @@ class Restaurant {
     required this.imageUrl,
     required this.category,
     required this.plats,
+    this.rating = 4.0,
+    this.description = "",
   });
 
-  // Méthode pour créer un Restaurant à partir d'une Map (sans Firebase)
   factory Restaurant.fromMap(Map<String, dynamic> data, String id) {
     return Restaurant(
       id: id,
@@ -30,10 +34,11 @@ class Restaurant {
       plats: (data['plats'] as List? ?? []).map((platData) {
         return Plat.fromMap(platData);
       }).toList(),
+      rating: data['rating'] ?? 4.0,
+      description: data['description'] ?? "",
     );
   }
 
-  // Méthode pour convertir en Map (utile pour Firebase plus tard)
   Map<String, dynamic> toMap() {
     return {
       'name': name,
@@ -42,6 +47,8 @@ class Restaurant {
       'imageUrl': imageUrl,
       'category': category,
       'plats': plats.map((plat) => plat.toMap()).toList(),
+      'rating': rating,
+      'description': description,
     };
   }
 }
