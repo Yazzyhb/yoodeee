@@ -306,6 +306,7 @@ class _LoginPageState extends State<LoginPage> {
                   prefixIcon: const Icon(Icons.email_outlined),
                 ),
                 keyboardType: TextInputType.emailAddress,//email opt keyboard
+                textInputAction: TextInputAction.done,
               ),
               const SizedBox(height: 16),
               TextField(
