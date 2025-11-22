@@ -410,9 +410,11 @@ class _FavoritesPageState extends State<FavoritesPage> {
                     const SizedBox(height: 4),
                     ElevatedButton(
                       onPressed: restaurant['isOpen'] ? () {
-                        // TODO: Convert Map to Restaurant object or create separate detail page
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Détails du restaurant à venir')),
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => RestaurantDetailPage(restaurantMap: restaurant),
+                          ),
                         );
                       } : null,
                       style: ElevatedButton.styleFrom(
