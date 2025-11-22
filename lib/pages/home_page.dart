@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../utils/constants.dart';
 import 'profile_page.dart';
+import 'quiz_page.dart';
+import 'restaurant_list.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
