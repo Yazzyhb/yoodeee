@@ -88,10 +88,7 @@ class _HomePageState extends State<HomePage> {
             children: [
               Row(
                 children: const [
-                  Text(
-                    '👋',
-                    style: TextStyle(fontSize: 28),
-                  ),
+                  Text('👋', style: TextStyle(fontSize: 28)),
                   SizedBox(width: 8),
                   Text(
                     'Bienvenue dans yodee',
@@ -215,16 +212,33 @@ class _HomePageState extends State<HomePage> {
             color: Colors.red,
             size: 32,
           ),
-          const SizedBox(height: 8),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w500,
+        );
+      },
+      child: Container(
+        width: 80,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
             ),
-          ),
-        ],
+          ],
+        ),
+        child: Column(
+          children: [
+            Icon(icon, color: Colors.red, size: 32),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w500),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -280,7 +294,7 @@ class _HomePageState extends State<HomePage> {
     String description,
     String price,
     String discount,
-    IconData icon,
+    String imagePath,
   ) {
     return Container(
       decoration: BoxDecoration(
@@ -308,19 +322,21 @@ class _HomePageState extends State<HomePage> {
                     topRight: Radius.circular(16),
                   ),
                 ),
-                child: Center(
-                  child: Icon(
-                    icon,
-                    size: 60,
-                    color: Colors.grey[400],
-                  ),
+                child: Image.asset(
+                  imagePath,
+                  height: 120,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
                 ),
               ),
               Positioned(
                 top: 8,
                 right: 8,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.red,
                     borderRadius: BorderRadius.circular(12),
