@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import '../utils/constants.dart';
 import 'profile_page.dart';
-import 'quiz_page.dart';
 import 'restaurant_list.dart';
+import 'quiz_page.dart';
+import 'favorites_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -193,26 +194,18 @@ class _HomePageState extends State<HomePage> {
 
   // ==================== SINGLE CATEGORY BUTTON ====================
   Widget _buildCategoryButton(IconData icon, String label) {
-    return Container(
-      width: 80,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          Icon(
-            icon,
-            color: Colors.red,
-            size: 32,
+    String category = '';
+    if (label.contains('Traditionnel')) category = 'traditionnel';
+    else if (label == 'Restaurant') category = 'restau';
+    else if (label == 'Fast food') category = 'fastfood';
+    else if (label.contains('Coffee')) category = 'coffeeshops';
+
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => CategoryRestaurantsPage(category: category),
           ),
         );
       },
@@ -296,7 +289,7 @@ class _HomePageState extends State<HomePage> {
     String description,
     String price,
     String discount,
-    String imagePath,
+    IconData icon,
   ) {
     return Container(
       decoration: BoxDecoration(
@@ -324,11 +317,8 @@ class _HomePageState extends State<HomePage> {
                     topRight: Radius.circular(16),
                   ),
                 ),
-                child: Image.asset(
-                  imagePath,
-                  height: 120,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
+                child: Center(
+                  child: Icon(icon, size: 60, color: Colors.grey[400]),
                 ),
               ),
               Positioned(
@@ -419,29 +409,31 @@ class _HomePageState extends State<HomePage> {
         });
 
         if (index == 0) {
-          // Home, déjà ici - rien à faire
+          // Home, already here
         } else if (index == 1) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("Discover page pas encore implémentée")),
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const FavoritesPage()),
           );
         } else if (index == 2) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("Quiz page pas encore implémentée")),
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const QuizPage()),
           );
         } else if (index == 3) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("Points page pas encore implémentée")),
+            const SnackBar(content: Text("Points page coming soon")),
           );
         } else if (index == 4) {
           Navigator.push(
-            context, 
-            MaterialPageRoute(builder: (context) => const ProfilePage())
+            context,
+            MaterialPageRoute(builder: (context) => const ProfilePage()),
           );
         }
       },
       items: const [
         BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-        BottomNavigationBarItem(icon: Icon(Icons.explore_outlined), label: 'Discover'),
+        BottomNavigationBarItem(icon: Icon(Icons.favorite_outline), label: 'Favoris'),
         BottomNavigationBarItem(icon: Icon(Icons.quiz_outlined), label: 'Quiz'),
         BottomNavigationBarItem(icon: Icon(Icons.stars_outlined), label: 'Points'),
         BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: 'Profile'),

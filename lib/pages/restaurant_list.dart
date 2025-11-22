@@ -9,11 +9,11 @@ class CategoryRestaurantsPage extends StatefulWidget {
   const CategoryRestaurantsPage({super.key, required this.category});
 
   @override
-  _CategoryRestaurantsPageState createState() =>
-      _CategoryRestaurantsPageState();
+  State<CategoryRestaurantsPage> createState() =>
+      CategoryRestaurantsPageState();
 }
 
-class _CategoryRestaurantsPageState extends State<CategoryRestaurantsPage> {
+class CategoryRestaurantsPageState extends State<CategoryRestaurantsPage> {
   final TextEditingController _searchController = TextEditingController();
   List<Restaurant> restaurants = [];
   Map<String, bool> favorites = {}; // <-- Utiliser String (restaurant.id)

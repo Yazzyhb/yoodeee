@@ -1,12 +1,30 @@
+// ============================================
+// IMPORTS
+// ============================================
 import 'package:flutter/material.dart';
 import '../utils/constants.dart';
 import '../models/quiz_models.dart';
 import '../data/quiz_data.dart';
 import 'restaurant_recommendations_page.dart';
 
+// ============================================
+// QUIZ RESULT PAGE
+// ============================================
+// This page shows the results after user completes the quiz
+// Displays:
+// - Top 3 recommended restaurant categories
+// - All category scores with progress bars
+// - User's preference tags
+// - Buttons to view restaurants or retake quiz
+//
+// RECEIVES FROM PREVIOUS PAGE:
+// - userAnswers: Map of question IDs to selected option IDs
+// - questions: List of all quiz questions
+
 class QuizResultPage extends StatefulWidget {
-  final Map<String, String> userAnswers;
-  final List<QuizQuestion> questions;
+  // Data passed from QuizPage
+  final Map<String, String> userAnswers;  // User's selected answers
+  final List<QuizQuestion> questions;     // All quiz questions
 
   const QuizResultPage({
     super.key,
@@ -18,35 +36,66 @@ class QuizResultPage extends StatefulWidget {
   State<QuizResultPage> createState() => _QuizResultPageState();
 }
 
+// ============================================
+// QUIZ RESULT PAGE STATE
+// ============================================
 class _QuizResultPageState extends State<QuizResultPage> {
-  late UserPreferences preferences;
-  late Map<String, int> categoryScores;
+  // "late" means: "I'll initialize this soon, but not right now"
+  // We initialize these in initState() method
+  late UserPreferences preferences;      // Calculated user preferences
+  late Map<String, int> categoryScores;  // Scores for each category
 
+  // ============================================
+  // INIT STATE - RUNS ONCE WHEN PAGE LOADS
+  // ============================================
   @override
   void initState() {
     super.initState();
-    _calculateResults();
+    _calculateResults();  // Calculate scores from user's answers
   }
 
+  // ============================================
+  // CALCULATE RESULTS
+  // ============================================
+  // Takes user's answers and calculates:
+  // 1. Total score for each restaurant category
+  // 2. All preference tags from selected options
+  //
+  // EXAMPLE:
+  // If user selected:
+  // - Q1: Sweet (coffee_shop: 3, patisserie: 3)
+  // - Q2: Low budget (fast_food: 3, snack: 3)
+  // Result: {coffee_shop: 3, patisserie: 3, fast_food: 3, snack: 3}
   void _calculateResults() {
+    // Will store total points for each category
     Map<String, int> scores = {};
+    
+    // Will store all tags from selected options
     List<String> allTags = [];
 
+    // Loop through each question
     for (var question in widget.questions) {
+      // Get the option ID user selected for this question
+      // "widget." accesses data passed from previous page
       final answerId = widget.userAnswers[question.id];
+      
       if (answerId != null) {
+        // Find the full option object that matches the selected ID
         final selectedOption = question.options.firstWhere(
           (opt) => opt.id == answerId,
         );
 
+        // Collect all tags from this option
         allTags.addAll(selectedOption.tags);
 
+        // Add scores from this option to our totals
         selectedOption.scores.forEach((category, points) {
           scores[category] = (scores[category] ?? 0) + points;
         });
       }
     }
 
+    // Update state with calculated results
     setState(() {
       categoryScores = scores;
       preferences = UserPreferences(
@@ -57,48 +106,67 @@ class _QuizResultPageState extends State<QuizResultPage> {
     });
   }
 
+  // ============================================
+  // GET TOP 3 CATEGORIES
+  // ============================================
+  // Returns the 3 categories with highest scores
+  // Example: If scores are {coffee_shop: 10, restaurant: 5, snack: 3, fast_food: 2}
+  // Returns: [coffee_shop: 10, restaurant: 5, snack: 3]
   List<MapEntry<String, int>> _getTopCategories() {
+    // Convert scores map to list and sort by score (highest first)
     var sortedEntries = categoryScores.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
+      ..sort((a, b) => b.value.compareTo(a.value));  // Descending order
+    
+    // Take only the first 3 entries
     return sortedEntries.take(3).toList();
   }
 
+  // ============================================
+  // BUILD METHOD - CREATES THE UI
+  // ============================================
   @override
   Widget build(BuildContext context) {
+    // Get the top 3 categories to display
     final topCategories = _getTopCategories();
 
+    // ============================================
+    // BUILD THE SCREEN LAYOUT
+    // ============================================
     return Scaffold(
       backgroundColor: Colors.grey[50],
       body: SafeArea(
         child: Column(
           children: [
-            _buildHeader(),
+            _buildHeader(),                              // Orange header
             Expanded(
-              child: SingleChildScrollView(
+              child: SingleChildScrollView(              // Scrollable content
                 padding: const EdgeInsets.all(20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildSuccessIcon(),
+                    _buildSuccessIcon(),                 // Green checkmark icon
                     const SizedBox(height: 24),
-                    _buildTitle(),
+                    _buildTitle(),                       // "Suggestions personnalisées"
                     const SizedBox(height: 32),
-                    _buildTopRecommendations(topCategories),
+                    _buildTopRecommendations(topCategories),  // Top 3 categories
                     const SizedBox(height: 24),
-                    _buildAllScores(),
+                    _buildAllScores(),                   // All scores with bars
                     const SizedBox(height: 24),
-                    _buildTags(),
+                    _buildTags(),                        // User's preference tags
                   ],
                 ),
               ),
             ),
-            _buildBottomButtons(),
+            _buildBottomButtons(),                       // Action buttons
           ],
         ),
       ),
     );
   }
 
+  // ============================================
+  // BUILD HEADER
+  // ============================================
   Widget _buildHeader() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -130,6 +198,10 @@ class _QuizResultPageState extends State<QuizResultPage> {
     );
   }
 
+  // ============================================
+  // BUILD SUCCESS ICON
+  // ============================================
+  // Green checkmark in a circle
   Widget _buildSuccessIcon() {
     return Center(
       child: Container(
@@ -148,6 +220,9 @@ class _QuizResultPageState extends State<QuizResultPage> {
     );
   }
 
+  // ============================================
+  // BUILD TITLE
+  // ============================================
   Widget _buildTitle() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -172,6 +247,10 @@ class _QuizResultPageState extends State<QuizResultPage> {
     );
   }
 
+  // ============================================
+  // BUILD TOP RECOMMENDATIONS
+  // ============================================
+  // Shows the top 3 recommended categories with rankings
   Widget _buildTopRecommendations(List<MapEntry<String, int>> topCategories) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -207,8 +286,17 @@ class _QuizResultPageState extends State<QuizResultPage> {
     );
   }
 
+  // ============================================
+  // BUILD RECOMMENDATION CARD
+  // ============================================
+  // Creates one card showing a recommended category with its rank and match percentage
   Widget _buildRecommendationCard(int rank, String categoryName, int score) {
+    // Find the highest score to calculate percentage
+    // reduce() combines all values using the function: keep the larger of two values
     final maxScore = categoryScores.values.reduce((a, b) => a > b ? a : b);
+    
+    // Calculate match percentage (0-100)
+    // Example: score=8, maxScore=10 → (8/10 * 100) = 80%
     final percentage = (score / maxScore * 100).toInt();
 
     return Container(
@@ -286,6 +374,10 @@ class _QuizResultPageState extends State<QuizResultPage> {
     );
   }
 
+  // ============================================
+  // BUILD ALL SCORES
+  // ============================================
+  // Shows all category scores with progress bars
   Widget _buildAllScores() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -299,11 +391,18 @@ class _QuizResultPageState extends State<QuizResultPage> {
           ),
         ),
         const SizedBox(height: 16),
+        // "..." spreads the list items into the parent list
+        // Maps each score entry to a widget
         ...categoryScores.entries.map((entry) {
+          // Get human-readable category name
           final categoryName =
               QuizData.getCategoryNames()[entry.key] ?? entry.key;
+          
+          // Find max score for percentage calculation
           final maxScore =
               categoryScores.values.reduce((a, b) => a > b ? a : b);
+          
+          // Calculate percentage (0.0 to 1.0 for progress bar)
           final percentage = entry.value / maxScore;
 
           return Padding(
@@ -351,6 +450,10 @@ class _QuizResultPageState extends State<QuizResultPage> {
     );
   }
 
+  // ============================================
+  // BUILD TAGS
+  // ============================================
+  // Shows all user's preference tags as small rounded badges
   Widget _buildTags() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -364,9 +467,11 @@ class _QuizResultPageState extends State<QuizResultPage> {
           ),
         ),
         const SizedBox(height: 12),
+        // Wrap automatically arranges items in rows, wrapping to next line when needed
         Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: 8,      // Horizontal space between tags
+          runSpacing: 8,   // Vertical space between rows
+          // toSet() removes duplicate tags
           children: preferences.tags.toSet().map((tag) {
             return Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -389,6 +494,10 @@ class _QuizResultPageState extends State<QuizResultPage> {
     );
   }
 
+  // ============================================
+  // BUILD BOTTOM BUTTONS
+  // ============================================
+  // Two buttons: "Voir les restaurants" and "Refaire le quiz"
   Widget _buildBottomButtons() {
     return Container(
       padding: const EdgeInsets.all(20),
@@ -408,7 +517,8 @@ class _QuizResultPageState extends State<QuizResultPage> {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: () {
-                // Navigate to restaurant recommendations
+                // Navigate to restaurant recommendations page
+                // Pass the calculated preferences so it can recommend restaurants
                 Navigator.push(
                   context,
                   MaterialPageRoute(
@@ -440,7 +550,7 @@ class _QuizResultPageState extends State<QuizResultPage> {
             width: double.infinity,
             child: OutlinedButton(
               onPressed: () {
-                // Go back to quiz page
+                // Go back to quiz page (user can retake quiz)
                 Navigator.pop(context);
               },
               style: OutlinedButton.styleFrom(

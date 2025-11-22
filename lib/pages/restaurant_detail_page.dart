@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import '../utils/constants.dart';
+import '../models/restaurants.dart';
 
 class RestaurantDetailPage extends StatelessWidget {
-  final Map<String, dynamic> restaurant;
+  final Restaurant restaurant;
 
   const RestaurantDetailPage({super.key, required this.restaurant});
 
@@ -61,8 +62,14 @@ class RestaurantDetailPage extends StatelessWidget {
             expandedHeight: 250,
             flexibleSpace: FlexibleSpaceBar(
               background: Image.asset(
-                restaurant['image'],
+                restaurant.imageUrl,
                 fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    color: Colors.grey[300],
+                    child: const Icon(Icons.restaurant, size: 80, color: Colors.grey),
+                  );
+                },
               ),
             ),
             pinned: true,
@@ -120,7 +127,7 @@ class RestaurantDetailPage extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      restaurant['name'],
+                      restaurant.name,
                       style: const TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
@@ -128,7 +135,7 @@ class RestaurantDetailPage extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      restaurant['category'],
+                      restaurant.category,
                       style: TextStyle(
                         fontSize: 16,
                         color: Colors.grey[600],
@@ -140,12 +147,12 @@ class RestaurantDetailPage extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
-                  color: restaurant['isOpen'] ? Colors.green : Colors.red,
+                  color: Colors.green,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Text(
-                  restaurant['isOpen'] ? 'OUVERT' : 'FERMÉ',
-                  style: const TextStyle(
+                child: const Text(
+                  'OUVERT',
+                  style: TextStyle(
                     color: Colors.white,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
@@ -162,7 +169,7 @@ class RestaurantDetailPage extends StatelessWidget {
                   const Icon(Icons.star, color: Colors.amber, size: 20),
                   const SizedBox(width: 4),
                   Text(
-                    restaurant['rating'].toString(),
+                    restaurant.rating.toString(),
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
@@ -175,19 +182,19 @@ class RestaurantDetailPage extends StatelessWidget {
                 children: [
                   const Icon(Icons.location_on, color: Colors.grey, size: 20),
                   const SizedBox(width: 4),
-                  Text(
-                    restaurant['distance'],
+                  const Text(
+                    '2.5 km',
                     style: TextStyle(
                       fontSize: 16,
-                      color: Colors.grey[600],
+                      color: Colors.grey,
                     ),
                   ),
                 ],
               ),
               const SizedBox(width: 20),
-              Text(
-                restaurant['price'],
-                style: const TextStyle(
+              const Text(
+                '800-1500 DA',
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
                   color: Colors.green,
@@ -197,7 +204,7 @@ class RestaurantDetailPage extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            restaurant['description'],
+            restaurant.description,
             style: TextStyle(
               fontSize: 14,
               color: Colors.grey[700],
@@ -226,9 +233,9 @@ class RestaurantDetailPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          _buildInfoRow(Icons.location_on, 'Adresse', restaurant['address']),
-          _buildInfoRow(Icons.phone, 'Téléphone', restaurant['phone']),
-          _buildInfoRow(Icons.access_time, 'Horaires', restaurant['openingHours']),
+          _buildInfoRow(Icons.location_on, 'Adresse', restaurant.address),
+          _buildInfoRow(Icons.phone, 'Téléphone', restaurant.phone),
+          _buildInfoRow(Icons.access_time, 'Horaires', '9h00 - 22h00'),
         ],
       ),
     );
