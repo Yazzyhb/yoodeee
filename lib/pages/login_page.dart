@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';//package to access camera & gallery 
+import 'package:image_picker/image_picker.dart';
+import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
+import 'package:google_mlkit_barcode_scanning/google_mlkit_barcode_scanning.dart';
 import '../utils/constants.dart';
+import '../services/auth_service.dart';
 import 'home_page.dart';
+import 'reset_password_page.dart';
 
 class LoginPage extends StatefulWidget {//to swtitch between login modes and add text and verif status
   const LoginPage({super.key});
@@ -11,15 +15,17 @@ class LoginPage extends StatefulWidget {//to swtitch between login modes and add
 }
 
 class _LoginPageState extends State<LoginPage> {
-  bool isLoginMode = true;//tracks which tab is open 
+  bool isLoginMode = true;
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
   final TextEditingController fullNameController = TextEditingController();
   String errorMessage = '';
-  String? selectedUniversity;//stores the chosen uni
-  XFile? studentCardImage;//stores the selected img
-  String verificationStatus = 'none';//tracks validation status
-  final ImagePicker _picker = ImagePicker();//instance of the img picker
+  String? selectedUniversity;
+  XFile? studentCardImage;
+  String verificationStatus = 'none';
+  final ImagePicker _picker = ImagePicker();
+  final AuthService _authService = AuthService();
+  bool isLoading = false;
 
   final List<String> universities = [
     'Université d\'Alger 1',
@@ -38,17 +44,61 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-//student Card Verification
-  Future<void> verifyStudentCard() async {//future class is low-level functionality that makes it easy to access result
-    setState(() { //updates the ui 
-      verificationStatus = 'verifying';
-    });
-
-    await Future.delayed(const Duration(seconds: 3));//waits 3s 
-
+//student Card Verification with OCR and QR code
+  Future<void> verifyStudentCard(String imagePath) async {
     setState(() {
-      verificationStatus = 'verified';//updates
+      verificationStatus = 'verifying';
+      errorMessage = '';
     });
+
+    try {
+      final inputImage = InputImage.fromFilePath(imagePath);
+      
+      // Check for QR code
+      final barcodeScanner = BarcodeScanner();
+      final List<Barcode> barcodes = await barcodeScanner.processImage(inputImage);
+      await barcodeScanner.close();
+      
+      if (barcodes.isNotEmpty) {
+        setState(() {
+          verificationStatus = 'verified';
+        });
+        return;
+      }
+      
+      // Check for text keywords
+      final textRecognizer = TextRecognizer();
+      final RecognizedText recognizedText = await textRecognizer.processImage(inputImage);
+      String extractedText = recognizedText.text.toLowerCase();
+      await textRecognizer.close();
+      
+      bool isValid = extractedText.contains('étudiant') ||
+                     extractedText.contains('student') ||
+                     extractedText.contains('université') ||
+                     extractedText.contains('university') ||
+                     extractedText.contains('carte') ||
+                     extractedText.contains('card') ||
+                     extractedText.contains('طالب') ||
+                     extractedText.contains('جامعة') ||
+                     extractedText.contains('بطاقة') ||
+                     extractedText.contains('طالبة');
+      
+      if (isValid) {
+        setState(() {
+          verificationStatus = 'verified';
+        });
+      } else {
+        setState(() {
+          verificationStatus = 'none';
+          errorMessage = 'Carte non valide. Veuillez scanner une carte d\'étudiant.';
+        });
+      }
+    } catch (e) {
+      setState(() {
+        verificationStatus = 'none';
+        errorMessage = 'Erreur lors de la vérification: ${e.toString()}';
+      });
+    }
   }
 
   Future<void> openScanner() async {
@@ -60,7 +110,7 @@ class _LoginPageState extends State<LoginPage> {
         setState(() {
           studentCardImage = image;
         });
-        await verifyStudentCard();
+        await verifyStudentCard(image.path);
       }
     } catch (e) {
       print('Erreur camera: $e');
@@ -79,37 +129,51 @@ class _LoginPageState extends State<LoginPage> {
         setState(() {
           studentCardImage = image;
         });
-        await verifyStudentCard();
+        await verifyStudentCard(image.path);
       }
     } catch (e) {
       print('Erreur: $e');
+      setState(() {
+        errorMessage = 'Erreur lors de la sélection de l\'image';
+      });
     }
   }
 
-  void handleLogin() {
+  Future<void> handleLogin() async {
     setState(() {
       errorMessage = '';
+      isLoading = true;
     });
 
     if (emailController.text.isEmpty || passwordController.text.isEmpty) {
       setState(() {
         errorMessage = 'Veuillez remplir tous les champs';
+        isLoading = false;
       });
       return;
     }
 
-    print('Login with: ${emailController.text}');
-    
-    // Navigate to home page after successful login
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (context) => const HomePage()),
+    final result = await _authService.signIn(
+      email: emailController.text.trim(),
+      password: passwordController.text,
     );
+
+    setState(() => isLoading = false);
+
+    if (result['success']) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const HomePage()),
+      );
+    } else {
+      setState(() => errorMessage = result['message']);
+    }
   }
 
-  void handleSignup() {
+  Future<void> handleSignup() async {
     setState(() {
       errorMessage = '';
+      isLoading = true;
     });
 
     if (fullNameController.text.isEmpty ||
@@ -119,17 +183,28 @@ class _LoginPageState extends State<LoginPage> {
         verificationStatus != 'verified') {
       setState(() {
         errorMessage = 'Veuillez remplir tous les champs et vérifier votre carte';
+        isLoading = false;
       });
       return;
     }
 
-    print('Signup with: ${emailController.text}, University: $selectedUniversity');
-    
-    // Navigate to home page after successful signup
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (context) => const HomePage()),
+    final result = await _authService.signUp(
+      email: emailController.text.trim(),
+      password: passwordController.text,
+      fullName: fullNameController.text.trim(),
+      university: selectedUniversity!,
     );
+
+    setState(() => isLoading = false);
+
+    if (result['success']) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const HomePage()),
+      );
+    } else {
+      setState(() => errorMessage = result['message']);
+    }
   }
 
   @override
@@ -314,12 +389,57 @@ class _LoginPageState extends State<LoginPage> {
                 obscureText: true,
                 decoration: InputDecoration(
                   labelText: 'Mot de passe',
+                  hintText: !isLoginMode ? 'Min 8 car., 1 maj., 1 chiffre, 1 spécial' : null,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                   prefixIcon: const Icon(Icons.lock_outline),
                 ),
               ),
+              if (isLoginMode) ...[
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: () async {
+                      final email = TextEditingController();
+                      showDialog(
+                        context: context,
+                        builder: (context) => AlertDialog(
+                          title: const Text('Mot de passe oublié'),
+                          content: TextField(
+                            controller: email,
+                            decoration: const InputDecoration(labelText: 'Email'),
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(context),
+                              child: const Text('Annuler'),
+                            ),
+                            ElevatedButton(
+                              onPressed: () {
+                                if (email.text.isEmpty) return;
+                                Navigator.pop(context);
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => ResetPasswordPage(email: email.text),
+                                  ),
+                                );
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(content: Text('Code envoyé à votre email')),
+                                );
+                              },
+                              child: const Text('Continuer'),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                    child: Text('Mot de passe oublié ?', style: TextStyle(color: AppColors.primary)),
+                  ),
+                ),
+              ],
               if (!isLoginMode) ...[
                 const SizedBox(height: 16),
                 GestureDetector(
@@ -448,7 +568,7 @@ class _LoginPageState extends State<LoginPage> {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: (!isLoginMode && verificationStatus != 'verified')
+                  onPressed: isLoading || (!isLoginMode && verificationStatus != 'verified')
                       ? null
                       : (isLoginMode ? handleLogin : handleSignup),
                   style: ElevatedButton.styleFrom(
@@ -459,13 +579,22 @@ class _LoginPageState extends State<LoginPage> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: Text(
-                    isLoginMode ? 'Se connecter' : 'S\'inscrire',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+                  child: isLoading
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          ),
+                        )
+                      : Text(
+                          isLoginMode ? 'Se connecter' : 'S\'inscrire',
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                 ),
               ),
             ],
