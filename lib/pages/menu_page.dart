@@ -228,7 +228,7 @@ class _MenuPageState extends State<MenuPage> {
   }
 }*/
 import 'package:flutter/material.dart';
-import '../models/restaurant_model.dart';
+import '../models/restaurantI_model.dart';
 import '../services/menu_service.dart';
 import 'home_page.dart';
 

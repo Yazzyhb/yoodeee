@@ -14,7 +14,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
   final List<Map<String, String>> allCategories = [
     {"image": "assets/images/italien.png", "title": "Italien"},
     {"image": "assets/images/tacos.jpg", "title": "Tacos"},
-    {"image": "assets/images/pizza.jpg", "title": "Pizza"},
+    {"image": "assets/images/pizzaI.jpg", "title": "Pizza"},
     {"image": "assets/images/matcha.jpg", "title": "Matcha"},
     {"image": "assets/images/turc.jpg", "title": "Turque"},
     {"image": "assets/images/milkshake.jpg", "title": "Milkshake"},

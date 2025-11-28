@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../models/restaurant_model.dart';
+import '../models/restaurantI_model.dart';
 import '../pages/menu_page.dart';
 
 class RestaurantCard extends StatefulWidget {

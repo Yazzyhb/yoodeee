@@ -1,4 +1,4 @@
-import '../models/restaurant_model.dart';
+import '../models/restaurantI_model.dart';
 
 class RestaurantService {
   static List<RestaurantModel> restaurants = [
