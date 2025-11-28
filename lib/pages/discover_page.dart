@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'home_page.dart'; // Assure-toi que le chemin est correct
+import 'quiz_page.dart';
+import 'profile_page.dart';
 import '../utils/constants.dart'; // Pour AppColors si tu l'utilises
 import '../pages/restaurants_page.dart';
 
@@ -166,17 +168,18 @@ class _DiscoverPageState extends State<DiscoverPage> {
         } else if (index == 1) {
           // Already on Discover, pas besoin de push
         } else if (index == 2) {
+          Navigator.push(context, MaterialPageRoute(builder: (context) => const QuizPage()));
           // Exemple pour Quiz
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("Quiz page pas encore implémentée")),
-          );
+           // ScaffoldMessenger.of(context).showSnackBar(
+            //const SnackBar(content: Text("Quiz page pas encore implémentée")),
         } else if (index == 3) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text("Points page pas encore implémentée")),
           );
-        } else if (index == 4) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("Profile page pas encore implémentée")),
+        }  else if (index == 4) {
+          Navigator.push(
+            context, 
+            MaterialPageRoute(builder: (context) => const ProfilePage())
           );
         }
       },
