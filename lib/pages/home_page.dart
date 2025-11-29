@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../utils/constants.dart';
 import 'profile_page.dart';
 import 'restaurant_list.dart';
 import 'quiz_page.dart';
 import 'favorites_page.dart';
+import 'point_page.dart';
+import '../services/points_service.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -14,6 +17,43 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   int _currentIndex = 0;
+
+  void _scanQRCode(BuildContext context) {
+    final pointsService = Provider.of<PointsService>(context, listen: false);
+    
+    // Simuler le scan QR code
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Scan en cours...'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircularProgressIndicator(
+              valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
+            ),
+            const SizedBox(height: 20),
+            const Text('Scan du QR code...'),
+          ],
+        ),
+      ),
+    );
+
+    // Après 2 secondes, compléter le scan
+    Future.delayed(const Duration(seconds: 2), () {
+      Navigator.pop(context); // Fermer le dialog
+      pointsService.incrementPoints(); // Incrémenter les points
+      
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('QR Code scanné! +1 point ajouté'),
+          duration: const Duration(seconds: 2),
+          backgroundColor: Colors.green,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -155,16 +195,20 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ),
                   const SizedBox(width: 12),
+                  // BOUTON QR CODE MODIFIÉ
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       color: Colors.white.withOpacity(0.3),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(
-                      Icons.qr_code_scanner,
-                      color: Colors.white,
-                      size: 24,
+                    child: GestureDetector(
+                      onTap: () => _scanQRCode(context),
+                      child: const Icon(
+                        Icons.qr_code_scanner,
+                        color: Colors.white,
+                        size: 24,
+                      ),
                     ),
                   ),
                 ],
@@ -413,21 +457,23 @@ class _HomePageState extends State<HomePage> {
         } else if (index == 1) {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => const FavoritesPage()),
+            MaterialPageRoute(builder: (context) =>  FavoritesPage()),
           );
         } else if (index == 2) {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => const QuizPage()),
+            MaterialPageRoute(builder: (context) =>  QuizPage()),
           );
         } else if (index == 3) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("Points page coming soon")),
+          // NAVIGATION VERS LA PAGE DES POINTS
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) =>  PointsPage()),
           );
         } else if (index == 4) {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => const ProfilePage()),
+            MaterialPageRoute(builder: (context) =>  ProfilePage()),
           );
         }
       },
