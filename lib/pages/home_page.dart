@@ -5,7 +5,7 @@ import 'profile_page.dart';
 import 'restaurant_list.dart';
 import 'quiz_page.dart';
 import 'favorites_page.dart';
-import 'point_page.dart';
+import '../pages/point_page.dart';
 import '../services/points_service.dart';
 
 class HomePage extends StatefulWidget {
@@ -18,42 +18,71 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   int _currentIndex = 0;
 
-  void _scanQRCode(BuildContext context) {
-    final pointsService = Provider.of<PointsService>(context, listen: false);
-    
-    // Simuler le scan QR code
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Scan en cours...'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CircularProgressIndicator(
-              valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
-            ),
-            const SizedBox(height: 20),
-            const Text('Scan du QR code...'),
-          ],
+ void _scanQRCode(BuildContext context) {
+  _showSimpleCodeInput(context);
+}
+
+void _showSimpleCodeInput(BuildContext context) {
+  final pointsService = Provider.of<PointsService>(context, listen: false);
+  final TextEditingController codeController = TextEditingController();
+
+  showDialog(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Code restaurant'),
+      content: TextField(
+        controller: codeController,
+        keyboardType: TextInputType.number,
+        maxLength: 4,
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontSize: 20, letterSpacing: 8),
+        decoration: const InputDecoration(
+          hintText: '****',
+          counterText: '',
         ),
       ),
-    );
-
-    // Après 2 secondes, compléter le scan
-    Future.delayed(const Duration(seconds: 2), () {
-      Navigator.pop(context); // Fermer le dialog
-      pointsService.incrementPoints(); // Incrémenter les points
-      
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('QR Code scanné! +1 point ajouté'),
-          duration: const Duration(seconds: 2),
-          backgroundColor: Colors.green,
-          behavior: SnackBarBehavior.floating,
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Annuler'),
         ),
-      );
-    });
-  }
+        ElevatedButton(
+          onPressed: () {
+            final code = codeController.text;
+            
+            // VALIDATION RAPIDE
+            if (code.length == 4 && RegExp(r'^\d{4}$').hasMatch(code)) {
+              Navigator.pop(context); // Fermer IMMÉDIATEMENT le dialog
+              
+              // Utiliser le service
+              final result = pointsService.validateCode(code);
+              
+              // Afficher le résultat
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(result.isValid 
+                    ? '✅ ${result.restaurantName}\n+1 point !' 
+                    : '❌ ${result.message}'),
+                  backgroundColor: result.isValid ? Colors.green : Colors.red,
+                  duration: const Duration(seconds: 3),
+                ),
+              );
+            } else {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('❌ Code invalide (4 chiffres requis)'),
+                  backgroundColor: Colors.orange,
+                  duration: Duration(seconds: 2),
+                ),
+              );
+            }
+          },
+          child: const Text('Valider'),
+        ),
+      ],
+    ),
+  );
+}
 
   @override
   Widget build(BuildContext context) {
